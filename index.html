@@ -2565,6 +2565,209 @@ function drawBanana(x,y,size){
   ctx.beginPath();ctx.arc(0,-size*0.28,size*0.42,Math.PI*0.3,Math.PI*0.75);ctx.stroke();
   ctx.restore();
 }
+/* 比赛里宝宝背面：视角在车正后方，只看后脑勺+耳朵背面+肩背，绝不露正脸。
+   大厅选角与结算领奖台仍用原图正脸，不受这里影响。 */
+function drawBabyBack(c,w){
+  var P={
+    catbbi:{fur:"#fffaf2",shade:"#eed9bd",line:"rgba(165,110,64,.4)",rx:.215,ry:.20,
+      ear:"point",earH:.125,earSpread:.98,earTip:"#ff9a2e",arm:"#fff3e2",paw:"#ffb066"},
+    dalring:{fur:"#c9a37e",shade:"#a67c55",line:"rgba(122,84,50,.45)",rx:.235,ry:.205,
+      ear:"round",arm:"#bd9268",paw:"#e9d6ba"},
+    myng:{fur:"#b5aab6",shade:"#8d8194",line:"rgba(96,82,108,.45)",rx:.195,ry:.205,
+      ear:"point",earH:.175,earSpread:.84,earInner:"#f6c3d4",arm:"#a79bab",paw:"#f6f1f3"},
+    han:{fur:"#5b6c7d",shade:"#3d4e60",line:"rgba(34,50,66,.5)",rx:.21,ry:.20,
+      ear:"point",earH:.145,earSpread:.9,arm:"#4d5f70",paw:"#425465"},
+    n312:{fur:"#cdeeb0",shade:"#9ed47c",line:"rgba(84,140,58,.45)",rx:.20,ry:.22,
+      ear:"antenna",arm:"#b7e394",armR:"#f6c6d8",paw:"#a8dd84",pawR:"#f6c6d8"},
+    woon:{fur:"#ffffff",shade:"#d7e4f0",line:"rgba(120,150,180,.5)",rx:.225,ry:.215,
+      ear:"none",arm:"#f4f8fc",paw:"#e23b4e"}
+  }[c.id];
+  var hs=0.94+0.06*c.headScale;
+  var hy=-w*0.79,rx=w*P.rx*hs,ry=w*P.ry*hs;
+  function ell(x,y,a,b,rot){ctx.beginPath();ctx.ellipse(x,y,a,b,rot||0,0,Math.PI*2);}
+  /* 小胳膊向前扶住座椅两侧，只露爪子（WOONBABY 红手套、312 右臂粉色） */
+  [-1,1].forEach(function(sd){
+    var armCol=(sd>0&&P.armR)?P.armR:P.arm;
+    var pawCol=(sd>0&&P.pawR)?P.pawR:P.paw;
+    ctx.strokeStyle=armCol;ctx.lineCap="round";
+    ctx.lineWidth=w*(c.id==="woon"?0.095:0.082);
+    ctx.beginPath();
+    ctx.moveTo(sd*rx*0.88,-w*0.585);
+    ctx.quadraticCurveTo(sd*w*0.33,-w*0.565,sd*w*0.365,-w*0.49);
+    ctx.stroke();
+    ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.008);
+    ctx.beginPath();
+    ctx.moveTo(sd*rx*0.88,-w*0.545);
+    ctx.quadraticCurveTo(sd*w*0.33,-w*0.525,sd*w*0.365,-w*0.455);
+    ctx.stroke();
+    var pg=ctx.createRadialGradient(sd*w*0.345,-w*0.52,1,sd*w*0.365,-w*0.485,w*0.075);
+    pg.addColorStop(0,"#ffffff");pg.addColorStop(0.35,pawCol);pg.addColorStop(1,pawCol);
+    ctx.fillStyle=pg;
+    ell(sd*w*0.365,-w*0.485,w*(c.id==="woon"?0.06:0.05),w*(c.id==="woon"?0.07:0.06),sd*0.3);ctx.fill();
+    ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.008);ctx.stroke();
+  });
+  /* 肩背：圆润后背，下半截会被座椅靠背压住 */
+  var torsoG=ctx.createLinearGradient(0,-w*0.66,0,-w*0.38);
+  torsoG.addColorStop(0,P.fur);torsoG.addColorStop(1,P.shade);
+  ctx.fillStyle=torsoG;
+  ctx.beginPath();
+  ctx.moveTo(-rx*1.14,-w*0.38);
+  ctx.quadraticCurveTo(-rx*1.16,-w*0.6,-rx*0.72,-w*0.645);
+  ctx.quadraticCurveTo(0,-w*0.685,rx*0.72,-w*0.645);
+  ctx.quadraticCurveTo(rx*1.16,-w*0.6,rx*1.14,-w*0.38);
+  ctx.quadraticCurveTo(0,-w*0.335,-rx*1.14,-w*0.38);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.008);ctx.stroke();
+  /* 耳朵背面 / 触角（在头后面画） */
+  if(P.ear==="point"){
+    [-1,1].forEach(function(sd){
+      var bx1=sd*rx*0.8,by1=hy-ry*0.5;
+      var tx=sd*rx*P.earSpread,ty=hy-ry-P.earH*w;
+      var bx2=sd*rx*0.26,by2=hy-ry*0.84;
+      function earPath(){
+        ctx.beginPath();
+        ctx.moveTo(bx1,by1);
+        ctx.quadraticCurveTo(sd*rx*1.02,hy-ry*0.95,tx,ty);
+        ctx.quadraticCurveTo(sd*rx*0.52,hy-ry*1.02,bx2,by2);
+        ctx.quadraticCurveTo(sd*rx*0.55,hy-ry*0.55,bx1,by1);
+        ctx.closePath();
+      }
+      var eg=ctx.createLinearGradient(0,ty,0,by1);
+      eg.addColorStop(0,P.fur);eg.addColorStop(1,P.shade);
+      earPath();ctx.fillStyle=eg;ctx.fill();
+      ctx.save();earPath();ctx.clip();
+      if(P.earTip){ /* CATBBI 橙耳尖（背面整片橙） */
+        ctx.fillStyle=P.earTip;
+        ctx.fillRect(Math.min(bx1,tx)-w*0.05,ty-w*0.02,w*0.24,P.earH*w*0.62);
+      }
+      if(P.earInner){ /* MYNGMYNG 粉耳内从后看只露一条边 */
+        ctx.fillStyle=P.earInner;
+        ctx.beginPath();
+        ctx.moveTo(tx-sd*w*0.012,ty+w*0.035);
+        ctx.lineTo(sd*rx*0.42,hy-ry*0.8);
+        ctx.lineTo(sd*rx*0.6,hy-ry*0.72);
+        ctx.closePath();ctx.fill();
+      }
+      ctx.fillStyle="rgba(255,255,255,.28)";
+      ctx.fillRect(sd>0?tx-w*0.07:tx,ty,w*0.07,P.earH*w+ry*0.5);
+      ctx.restore();
+      earPath();ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.008);ctx.stroke();
+    });
+  }else if(P.ear==="round"){ /* DALRING 小圆耳 */
+    [-1,1].forEach(function(sd){
+      var ex=sd*rx*0.74,ey=hy-ry*0.84;
+      var eg2=ctx.createRadialGradient(ex-w*0.015,ey-w*0.02,1,ex,ey,w*0.06);
+      eg2.addColorStop(0,"#dcbd98");eg2.addColorStop(1,P.shade);
+      ctx.fillStyle=eg2;ell(ex,ey,w*0.055,w*0.055);ctx.fill();
+      ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.008);ctx.stroke();
+      ctx.fillStyle="#efdcC2";ell(ex-sd*w*0.006,ey+w*0.008,w*0.028,w*0.028);ctx.fill();
+    });
+  }else if(P.ear==="antenna"){ /* 312 触角小球 */
+    [-1,1].forEach(function(sd){
+      ctx.strokeStyle="#69c94a";ctx.lineCap="round";ctx.lineWidth=w*0.03;
+      ctx.beginPath();
+      ctx.moveTo(sd*rx*0.36,hy-ry*0.9);
+      ctx.quadraticCurveTo(sd*rx*0.55,hy-ry-w*0.07,sd*rx*0.64,hy-ry-w*0.105);
+      ctx.stroke();
+      var bg=ctx.createRadialGradient(sd*rx*0.64-w*0.014,hy-ry-w*0.12,1,
+        sd*rx*0.64,hy-ry-w*0.105,w*0.05);
+      bg.addColorStop(0,"#c9f6a8");bg.addColorStop(0.5,"#7ed957");bg.addColorStop(1,"#4da832");
+      ctx.fillStyle=bg;ell(sd*rx*0.64,hy-ry-w*0.105,w*0.043,w*0.043);ctx.fill();
+      ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.007);ctx.stroke();
+    });
+  }
+  if(c.id==="myng"){ /* 灰狼脸颊毛尖（背面两侧） */
+    ctx.fillStyle=P.fur;
+    [-1,1].forEach(function(sd){
+      ctx.beginPath();
+      ctx.moveTo(sd*rx*0.82,hy+ry*0.18);
+      ctx.lineTo(sd*rx*1.14,hy+ry*0.52);
+      ctx.lineTo(sd*rx*0.8,hy+ry*0.62);
+      ctx.lineTo(sd*rx*1.06,hy+ry*0.88);
+      ctx.lineTo(sd*rx*0.66,hy+ry*0.92);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.007);ctx.stroke();
+    });
+  }
+  /* 后脑勺 */
+  var headG=ctx.createRadialGradient(-rx*0.45,hy-ry*0.55,w*0.02,0,hy,rx*1.45);
+  headG.addColorStop(0,"#ffffff");headG.addColorStop(0.38,P.fur);headG.addColorStop(1,P.shade);
+  ell(0,hy,rx,ry);ctx.fillStyle=headG;ctx.fill();
+  ctx.save();ell(0,hy,rx,ry);ctx.clip();
+  if(c.id==="catbbi"){ /* 背面奶油斑 + 头顶橙斑 */
+    ctx.fillStyle="#f7dfba";ell(rx*0.58,hy+ry*0.38,rx*0.52,ry*0.56,0.3);ctx.fill();
+    ctx.fillStyle="#ffb066";ell(rx*0.42,hy-ry*0.82,rx*0.44,ry*0.32,-0.25);ctx.fill();
+  }else if(c.id==="dalring"){ /* 水獭后脑勺整片浅棕，顶部深一点 */
+    ctx.fillStyle="rgba(140,98,62,.35)";ell(0,hy-ry*0.62,rx*0.98,ry*0.62);ctx.fill();
+  }else if(c.id==="myng"){ /* 灰狼背毛中线 */
+    ctx.fillStyle="rgba(110,96,122,.32)";ell(0,hy-ry*0.08,rx*0.36,ry*0.98);ctx.fill();
+  }else if(c.id==="han"){ /* 浅蓝墨镜带子绕在头后 + 中间扣 */
+    ctx.fillStyle="#8fd0f2";
+    ctx.fillRect(-rx,hy-ry*0.58,rx*2,w*0.055);
+    ctx.fillStyle="rgba(255,255,255,.65)";
+    ctx.fillRect(-rx,hy-ry*0.58,rx*2,w*0.016);
+    ctx.fillStyle="rgba(46,110,160,.35)";
+    ctx.fillRect(-rx,hy-ry*0.58+w*0.045,rx*2,w*0.01);
+    ctx.fillStyle="#dff4ff";
+    rr(-w*0.037,hy-ry*0.58-w*0.009,w*0.074,w*0.073,w*0.02);ctx.fill();
+    ctx.strokeStyle="#5aa8d8";ctx.lineWidth=Math.max(1,w*0.009);ctx.stroke();
+    ctx.fillStyle="#5aa8d8";ell(0,hy-ry*0.58+w*0.027,w*0.013,w*0.013);ctx.fill();
+  }else if(c.id==="n312"){ /* 浅绿后脑勺 + 侧面深绿斑 */
+    ctx.fillStyle="rgba(126,204,84,.4)";ell(rx*0.55,hy+ry*0.34,rx*0.5,ry*0.58,0.25);ctx.fill();
+  }else if(c.id==="woon"){ /* 白雪人圆头，底部淡淡蓝影分开天空 */
+    ctx.fillStyle="rgba(165,195,225,.4)";ell(0,hy+ry*0.72,rx*0.95,ry*0.5);ctx.fill();
+  }
+  /* 统一柔光与下影，做出毛绒球感 */
+  var hl=ctx.createRadialGradient(-rx*0.48,hy-ry*0.58,1,-rx*0.48,hy-ry*0.58,rx*1.05);
+  hl.addColorStop(0,"rgba(255,255,255,.42)");hl.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=hl;ctx.fillRect(-rx,hy-ry,rx*2,ry*2);
+  var bs=ctx.createLinearGradient(0,hy+ry*0.35,0,hy+ry);
+  bs.addColorStop(0,"rgba(40,60,90,0)");bs.addColorStop(1,"rgba(40,60,90,.18)");
+  ctx.fillStyle=bs;ctx.fillRect(-rx,hy,rx*2,ry);
+  ctx.restore();
+  ell(0,hy,rx,ry);
+  ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.009);ctx.stroke();
+  if(c.id==="n312"){ /* 头顶卷毛芽 */
+    var blobs=[[-0.52,0.012,0.036],[-0.27,-0.02,0.046],[0,-0.032,0.052],[0.27,-0.02,0.046],[0.52,0.012,0.036]];
+    blobs.forEach(function(b){
+      var bx=b[0]*rx,by=hy-ry+b[1]*w,br=b[2]*w;
+      var sg=ctx.createRadialGradient(bx-br*0.35,by-br*0.4,1,bx,by,br*1.25);
+      sg.addColorStop(0,"#b8f28e");sg.addColorStop(0.55,"#7ed957");sg.addColorStop(1,"#4da832");
+      ctx.fillStyle=sg;ell(bx,by,br,br*0.92);ctx.fill();
+      ctx.strokeStyle=P.line;ctx.lineWidth=Math.max(1,w*0.006);ctx.stroke();
+    });
+  }
+  /* 脖子处围巾/领子（背面） */
+  if(c.id==="woon"){ /* 红围巾 + 垂在后背的围巾尾 */
+    ctx.save();
+    ctx.translate(rx*0.34,-w*0.6);ctx.rotate(0.16);
+    var tg=ctx.createLinearGradient(0,0,0,w*0.16);
+    tg.addColorStop(0,"#f0526a");tg.addColorStop(1,"#c91838");
+    ctx.fillStyle=tg;rr(-w*0.045,0,w*0.09,w*0.15,w*0.03);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=Math.max(1,w*0.009);
+    [-0.026,0,0.026].forEach(function(fx){
+      ctx.beginPath();ctx.moveTo(fx*w,w*0.15);ctx.lineTo(fx*w,w*0.175);ctx.stroke();
+    });
+    ctx.restore();
+    var scg=ctx.createLinearGradient(0,-w*0.66,0,-w*0.57);
+    scg.addColorStop(0,"#f0526a");scg.addColorStop(1,"#c91838");
+    ctx.fillStyle=scg;
+    rr(-rx*0.8,-w*0.655,rx*1.6,w*0.078,w*0.039);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.4)";
+    rr(-rx*0.8,-w*0.655,rx*1.6,w*0.022,w*0.011);ctx.fill();
+  }else if(c.id==="han"){ /* 浅蓝围巾领子 */
+    var hcg=ctx.createLinearGradient(0,-w*0.655,0,-w*0.585);
+    hcg.addColorStop(0,"#c9ecfb");hcg.addColorStop(1,"#8fd0f2");
+    ctx.fillStyle=hcg;
+    ctx.beginPath();
+    ctx.moveTo(-rx*0.78,-w*0.655);
+    ctx.quadraticCurveTo(0,-w*0.6,rx*0.78,-w*0.655);
+    ctx.lineTo(rx*0.62,-w*0.575);
+    ctx.quadraticCurveTo(0,-w*0.525,-rx*0.62,-w*0.575);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(90,168,216,.55)";ctx.lineWidth=Math.max(1,w*0.007);ctx.stroke();
+  }
+}
 function drawKart(x,yBottom,w,r,showName){
   var c=r.char;
   var speedPct=clamp(r.speed/MAX_SPEED,0,1.3);
@@ -2630,50 +2833,42 @@ function drawKart(x,yBottom,w,r,showName){
   rr(-w*0.565,-w*0.7,w*0.045,w*0.17,w*0.02);ctx.fill();
   rr(w*0.52,-w*0.7,w*0.045,w*0.17,w*0.02);ctx.fill();
 
-  /* 座椅靠背（追尾视角）：高靠背在宝宝头后，像从后面看驾驶座 */
-  var seatG=ctx.createLinearGradient(0,-w*0.92,0,-w*0.3);
+  /* 座椅靠背（追尾视角）：靠背在镜头与宝宝之间，两侧护翼露在肩膀旁 */
+  var seatG=ctx.createLinearGradient(0,-w*0.72,0,-w*0.28);
   seatG.addColorStop(0,c.dark);seatG.addColorStop(1,"rgba(20,32,48,.94)");
   ctx.fillStyle=seatG;
-  rr(-w*0.37,-w*0.92,w*0.74,w*0.64,w*0.2);ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.16)";
-  rr(-w*0.37,-w*0.92,w*0.74,w*0.1,w*0.05);ctx.fill();
-  ctx.strokeStyle="rgba(255,255,255,.32)";
-  ctx.lineWidth=Math.max(1,w*0.012);
+  rr(-w*0.37,-w*0.72,w*0.74,w*0.44,w*0.17);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.13)";
+  rr(-w*0.31,-w*0.68,w*0.62,w*0.36,w*0.14);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.3)";
+  ctx.lineWidth=Math.max(1,w*0.011);
   ctx.setLineDash([w*0.035,w*0.03]);
-  rr(-w*0.3,-w*0.85,w*0.6,w*0.5,w*0.15);ctx.stroke();
+  rr(-w*0.31,-w*0.68,w*0.62,w*0.36,w*0.14);ctx.stroke();
   ctx.setLineDash([]);
 
-  /* 宝宝（原图）：随转向/漂移侧倾，加速后仰贴座，轻微呼吸浮动 */
-  var img=IMGS[c.id].full;
-  if(img.complete&&img.naturalWidth){
-    var babyH=w*0.8*c.scale;
-    var babyW=babyH*img.naturalWidth/img.naturalHeight;
-    var lean=clamp(r.angle*0.62+(r.steerVis||0)*0.07,-0.34,0.34);
-    var leanBack=boosting?1:0;
-    var bobY=Math.sin(r.bounce)*w*0.008*(0.4+speedPct);
-    ctx.save();
-    ctx.translate(lean*w*0.08,-w*0.24+bobY+leanBack*w*0.03);
-    ctx.rotate(lean);
-    ctx.scale(1+leanBack*0.03,1-leanBack*0.028);
-    /* 宝宝落在座椅上的柔影 */
-    ctx.fillStyle="rgba(10,24,44,.20)";
-    ctx.beginPath();ctx.ellipse(0,-babyH*0.06,babyW*0.42,babyH*0.1,0,0,Math.PI*2);ctx.fill();
-    /* 只露头和肩：下半身被座椅靠背挡住，不再整张正脸贴在车上 */
-    ctx.beginPath();ctx.rect(-babyW*0.62,-babyH,babyW*1.24,babyH*0.62);ctx.clip();
-    ctx.drawImage(img,-babyW/2,-babyH,babyW,babyH);
-    ctx.restore();
-  }
-  /* 座椅靠背下半截压住宝宝肩膀下方，强化坐在车里的纵深 */
-  var seatFront=ctx.createLinearGradient(0,-w*0.64,0,-w*0.32);
+  /* 宝宝背面：后脑勺+肩背坐在座椅里，随转向/漂移侧倾（只露侧面不露脸），
+     加速时微微后仰贴座，轻微呼吸浮动 */
+  var lean=clamp(r.angle*0.62+(r.steerVis||0)*0.07,-0.34,0.34);
+  var leanBack=boosting?1:0;
+  var bobY=Math.sin(r.bounce)*w*0.008*(0.4+speedPct);
+  ctx.save();
+  ctx.translate(lean*w*0.06,-w*0.55+bobY+leanBack*w*0.025);
+  ctx.rotate(lean*0.55);
+  ctx.scale(1+leanBack*0.025,1-leanBack*0.022);
+  ctx.translate(0,w*0.55);
+  drawBabyBack(c,w);
+  ctx.restore();
+  /* 座椅靠背下半截压住宝宝后背下方，强化坐在车里的纵深（爪子在两侧外露） */
+  var seatFront=ctx.createLinearGradient(0,-w*0.5,0,-w*0.28);
   seatFront.addColorStop(0,c.dark);seatFront.addColorStop(1,"rgba(16,28,44,.96)");
   ctx.fillStyle=seatFront;
-  rr(-w*0.3,-w*0.64,w*0.6,w*0.34,w*0.13);ctx.fill();
+  rr(-w*0.3,-w*0.5,w*0.6,w*0.22,w*0.1);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.2)";
-  rr(-w*0.3,-w*0.64,w*0.6,w*0.055,w*0.027);ctx.fill();
+  rr(-w*0.3,-w*0.5,w*0.6,w*0.045,w*0.022);ctx.fill();
   ctx.fillStyle=c.id==="woon"?"#ffd3da":c.light;
-  ctx.font="900 "+Math.round(w*0.11)+"px 'PingFang SC',sans-serif";
+  ctx.font="900 "+Math.round(w*0.085)+"px 'PingFang SC',sans-serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText("♡",0,-w*0.5);
+  ctx.fillText("♡",0,-w*0.445);
 
   /* 后轮：宽胎 + 胎纹滚动 + 轮毂高光（先画，车身压住内侧） */
   var treadOff=(r.dist*0.045)%(w*0.075);
@@ -2815,25 +3010,7 @@ function drawKart(x,yBottom,w,r,showName){
     });
   }
 
-  /* 方向盘：立柱 + 盘面随转向转动，压在宝宝身前 */
-  ctx.save();
-  ctx.translate(0,-w*0.465);
-  ctx.strokeStyle="#33465c";ctx.lineWidth=Math.max(2,w*0.032);ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(0,w*0.1);ctx.lineTo(0,w*0.015);ctx.stroke();
-  ctx.rotate(clamp((r.steerVis||r.angle*1.6),-1,1)*0.85);
-  ctx.scale(1,0.82);
-  ctx.strokeStyle="#22344a";ctx.lineWidth=Math.max(2.5,w*0.045);
-  ctx.beginPath();ctx.arc(0,0,w*0.115,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=Math.max(1,w*0.014);
-  ctx.beginPath();ctx.arc(0,0,w*0.115,Math.PI*1.15,Math.PI*1.6);ctx.stroke();
-  ctx.strokeStyle="#33465c";ctx.lineWidth=Math.max(2,w*0.03);
-  ctx.beginPath();ctx.moveTo(-w*0.105,w*0.02);ctx.lineTo(w*0.105,w*0.02);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(0,w*0.02);ctx.lineTo(0,w*0.105);ctx.stroke();
-  var hub2=ctx.createRadialGradient(-w*0.015,-w*0.015,1,0,w*0.02,w*0.05);
-  hub2.addColorStop(0,"#ffffff");hub2.addColorStop(1,c.id==="woon"?"#e23b4e":c.dark);
-  ctx.fillStyle=hub2;
-  ctx.beginPath();ctx.arc(0,w*0.02,w*0.045,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+  /* 方向盘在宝宝身前、座椅靠背之后，追尾视角看不见，不画（画了就像正对镜头） */
   /* 护盾泡泡 */
   if(r.shieldT>0){
     ctx.strokeStyle="rgba(90,210,255,.9)";ctx.lineWidth=Math.max(1.5,w*0.02);
@@ -2847,7 +3024,7 @@ function drawKart(x,yBottom,w,r,showName){
   ctx.restore();
   /* 名字牌（头顶上方，不挡脸） */
   if(showName&&w>60){
-    var babyTop=yBottom-w*1.06*c.scale;
+    var babyTop=yBottom-w*1.14;
     ctx.save();
     ctx.font="800 "+Math.max(10,Math.min(14,w*0.085))+"px 'PingFang SC',sans-serif";
     var tw=ctx.measureText(c.name).width;
