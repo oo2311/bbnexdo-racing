@@ -704,7 +704,7 @@ CHARS.forEach(function(c){
   b.setAttribute("aria-label","选 "+c.name);
   b.style.setProperty("--tint",c.tint);
   b.style.setProperty("--accent",c.id==="woon"?"#e23b4e":c.color);
-  b.innerHTML='<span class="avatarFace"><img alt="'+c.name+'" src=__bbAsset(c.id+"-head.webp") style="height:'+(150*c.headScale)+'%"></span>'+
+  b.innerHTML='<span class="avatarFace"><img alt="'+c.name+'" src="'+__bbAsset(c.id+"-head.webp")+'" style="height:'+(150*c.headScale)+'%"></span>'+
     '<span class="charTag">'+c.name+'</span>';
   b.addEventListener("click",function(){selectChar(c.id);sfxPick();});
   charRail.appendChild(b);
@@ -798,7 +798,7 @@ MAPS.forEach(function(m){
   b.className="mapCard";b.dataset.id=m.id;
   b.style.setProperty("--tint",c.tint);
   b.style.setProperty("--accent",m.accent);
-  b.innerHTML='<span class="mhead" style="background:'+c.tint+'"><img alt="'+c.name+'" src=__bbAsset(c.id+"-head.webp") style="height:'+(46*c.headScale)+'px"></span>'+
+  b.innerHTML='<span class="mhead" style="background:'+c.tint+'"><img alt="'+c.name+'" src="'+__bbAsset(c.id+"-head.webp")+'" style="height:'+(46*c.headScale)+'px"></span>'+
     '<span class="mtext"><span class="mname">'+m.name+'</span><br><span class="mstars">'+stars+'</span></span>';
   b.addEventListener("click",function(){selectMap(m.id);sfxPick();});
   mapCards.appendChild(b);
@@ -1077,7 +1077,7 @@ function updateRanks(snap){
       row.className="rankRow"+(r.isPlayer?" me":"");
       row.dataset.id=r.char.id;
       row.innerHTML='<span class="rnum">-</span>'+
-        '<span class="rhead" style="background:'+r.char.tint+'"><img alt="" src=__bbAsset(r.char.id+"-head.webp") style="height:'+(30*r.char.headScale)+'px"></span>'+
+        '<span class="rhead" style="background:'+r.char.tint+'"><img alt="" src="'+__bbAsset(r.char.id+"-head.webp")+'" style="height:'+(30*r.char.headScale)+'px"></span>'+
         '<span class="rname">'+r.char.name+'</span>';
       list.appendChild(row);
     });
@@ -2592,7 +2592,7 @@ function showResult(){
   podOrder.forEach(function(r,i){
     var col=document.createElement("div");col.className="podCol";
     var imgH=(window.innerHeight<=440?86:142)*r.char.scale;
-    col.innerHTML='<div class="podImgWrap"><img alt="'+r.char.name+'" src=__bbAsset(r.char.id+"-full.webp") style="height:'+imgH+'px"></div>'+
+    col.innerHTML='<div class="podImgWrap"><img alt="'+r.char.name+'" src="'+__bbAsset(r.char.id+"-full.webp")+'" style="height:'+imgH+'px"></div>'+
       '<div class="podName">'+r.char.name+(r.isPlayer?"（我）":"")+'</div>'+
       '<div class="podStand" style="height:'+heights[i]+'px;background:linear-gradient(180deg,'+
         (r.char.id==="woon"?"#ff8a9a":r.char.color)+','+(r.char.id==="woon"?"#e23b4e":r.char.dark)+')">'+labels[i]+'</div>';
@@ -2605,7 +2605,7 @@ function showResult(){
     row.className="rtRow"+(r.isPlayer?" me":"");
     var gap=i===0?fmtTime(r.finishTime):"+"+(r.finishTime-sorted[0].finishTime).toFixed(1)+"s";
     row.innerHTML='<span class="rnum">'+(i+1)+'</span>'+
-      '<span class="rhead" style="background:'+r.char.tint+'"><img alt="" src=__bbAsset(r.char.id+"-head.webp") style="height:'+(38*r.char.headScale)+'px"></span>'+
+      '<span class="rhead" style="background:'+r.char.tint+'"><img alt="" src="'+__bbAsset(r.char.id+"-head.webp")+'" style="height:'+(38*r.char.headScale)+'px"></span>'+
       '<span class="rname">'+r.char.name+(r.isPlayer?"（我）":"")+'</span>'+
       '<span class="rtime">'+gap+'</span>';
     table.appendChild(row);
